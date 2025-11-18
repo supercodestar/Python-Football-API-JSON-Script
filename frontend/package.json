@@ -1,0 +1,10 @@
+{
+  "name": "valueshots-frontend",
+  "private": true,
+  "dependencies": {
+    "serve": "^14.2.0"
+  },
+  "scripts": {
+    "start": "serve -s . -l $PORT"
+  }
+}
