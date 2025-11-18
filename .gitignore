@@ -1,0 +1,43 @@
+# Python cache and build artifacts
+__pycache__/
+*.py[cod]
+*.so
+*.dylib
+*.egg-info/
+*.egg
+dist/
+build/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Environment and local configuration
+.env
+.env.*
+.python-version
+
+# Logs and coverage reports
+*.log
+*.pid
+.coverage*
+cover/
+htmlcov/
+
+# Frontend dependencies and build output
+node_modules/
+.parcel-cache/
+.next/
+out/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# IDE / Editor folders
+.vscode/
+.idea/
+.history/
+

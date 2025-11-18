@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>ValueShots · DIAMANTE FINAL</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
+    body{
+      background:#050814;
+      color:#f5f5f5;
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      padding:16px;
+    }
+    .app{
+      width:100%;
+      max-width:480px;
+      background:radial-gradient(circle at top,#1f2937 0,#020617 55%);
+      border-radius:22px;
+      padding:18px 16px 24px;
+      box-shadow:0 18px 40px rgba(0,0,0,.85);
+      border:1px solid rgba(148,163,184,.4);
+    }
+    h1{font-size:20px;font-weight:800;margin-bottom:4px;}
+    .subtitle{font-size:12px;color:#9ca3af;margin-bottom:14px;}
+    .chips{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+    .chip{padding:6px 10px;border-radius:999px;font-size:11px;border:1px solid rgba(148,163,184,.7);color:#e5e7eb;}
+    .chip.primary{border-color:#4ade80;background:rgba(22,163,74,.25);color:#bbf7d0;}
+    .chip.danger{border-color:#fb7185;background:rgba(248,113,113,.18);color:#fecaca;}
+    label{display:block;font-size:11px;color:#e5e7eb;margin-bottom:3px;}
+    input,select{
+      width:100%;padding:8px 9px;border-radius:10px;border:1px solid rgba(55,65,81,.9);
+      background:#020617;color:#f9fafb;font-size:13px;outline:none;
+    }
+    input:focus,select:focus{border-color:#facc15;box-shadow:0 0 0 1px rgba(250,204,21,.5);}
+    .row{display:flex;gap:10px;margin-bottom:8px;flex-wrap:wrap;}
+    .field{flex:1 1 0;min-width:44%;}
+    .btn-primary{
+      width:100%;margin-top:12px;padding:10px 14px;border-radius:999px;border:none;
+      background:linear-gradient(90deg,#fde047,#facc15,#eab308);
+      color:#1f2937;font-weight:800;font-size:14px;letter-spacing:.08em;text-transform:uppercase;
+      box-shadow:0 12px 30px rgba(250,204,21,.5);cursor:pointer;
+    }
+    .btn-primary:active{transform:translateY(1px);box-shadow:0 6px 16px rgba(250,204,21,.4);}
+    .error{margin-top:8px;font-size:11px;color:#fecaca;}
+    .card{
+      margin-top:16px;padding:12px 12px 14px;border-radius:18px;
+      background:linear-gradient(145deg,#020617,#020617 40%,#111827 100%);
+      border:1px solid rgba(148,163,184,.5);
+    }
+    .metric{display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;}
+    .metric span:first-child{color:#9ca3af;}
+    .metric span:last-child{font-weight:600;}
+    .metric .pos{color:#bbf7d0;}
+    .metric .neg{color:#fecaca;}
+    .pick-title{margin-top:8px;font-size:13px;font-weight:700;color:#fde68a;}
+    .stake-text{font-size:12px;margin-top:2px;color:#e5e7eb;}
+    .argument{margin-top:6px;font-size:12px;line-height:1.5;color:#d1d5db;}
+    .risk-wrap{margin-top:8px;}
+    .risk-row{display:flex;justify-content:space-between;font-size:11px;color:#9ca3af;margin-bottom:4px;}
+    .risk-bar{width:100%;height:8px;border-radius:999px;background:#020617;border:1px solid #111827;overflow:hidden;}
+    .risk-fill{height:100%;width:30%;border-radius:999px;transition:transform .2s;}
+    .risk-high{background:linear-gradient(90deg,#f97316,#ef4444);transform:translateX(0%);}
+    .risk-med{background:linear-gradient(90deg,#facc15,#f97316);transform:translateX(60%);}
+    .risk-low{background:linear-gradient(90deg,#22c55e,#4ade80);transform:translateX(130%);}
+    .fetch-block{margin-bottom:14px;}
+    .fetch-row{display:flex;gap:8px;margin-top:4px;}
+    .fetch-row input{flex:1;}
+    .btn-secondary{
+      white-space:nowrap;padding:9px 14px;border-radius:10px;border:1px solid rgba(148,163,184,.6);
+      background:rgba(15,23,42,.8);color:#e2e8f0;font-size:12px;font-weight:600;cursor:pointer;
+      transition:all .2s;
+    }
+    .btn-secondary:disabled{opacity:.6;cursor:wait;}
+    .btn-secondary:not(:disabled):hover{border-color:#facc15;color:#facc15;}
+    .api-info{margin-top:6px;font-size:11px;color:#94a3b8;}
+  </style>
+</head>
+  <script src="app-config.js"></script>
+</head>
+<body>
+<div class="app">
+  <h1>ValueShots · DIAMANTE</h1>
+  <div class="subtitle">Analizador de tiros con stake 7–10 solo cuando hay diferencia real vs línea.</div>
+
+  <div class="chips">
+    <div class="chip primary">Modo estable · Ligas con datos</div>
+    <div class="chip danger">Evitar amistosos raros</div>
+  </div>
+
+  <div class="fetch-block">
+    <label for="matchIdInput">Match ID (football-data.org)</label>
+    <div class="fetch-row">
+      <input id="matchIdInput" placeholder="ej. 537785" />
+      <button class="btn-secondary" id="fetchBtn">Cargar del backend</button>
+    </div>
+    <div class="api-info">Endpoint base: <span id="apiBaseDisplay"></span></div>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label>Equipo A (local/favorito)</label>
+      <input id="teamA" placeholder="Platense" />
+    </div>
+    <div class="field">
+      <label>Equipo B (visita)</label>
+      <input id="teamB" placeholder="Gimnasia" />
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label>Tiros promedio a favor A</label>
+      <input id="shotsForA" type="number" step="0.1" placeholder="ej. 12.5" />
+    </div>
+    <div class="field">
+      <label>Tiros promedio en contra A</label>
+      <input id="shotsAgA" type="number" step="0.1" placeholder="ej. 10.2" />
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label>Tiros promedio a favor B</label>
+      <input id="shotsForB" type="number" step="0.1" placeholder="ej. 11.0" />
+    </div>
+    <div class="field">
+      <label>Tiros promedio en contra B</label>
+      <input id="shotsAgB" type="number" step="0.1" placeholder="ej. 9.8" />
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label>Línea total de tiros (casa)</label>
+      <input id="lineTotal" type="number" step="0.5" placeholder="ej. 24.5" />
+    </div>
+    <div class="field">
+      <label>Cuota Over</label>
+      <input id="oddOver" type="number" step="0.01" placeholder="ej. 1.85" />
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label>Cuota Under</label>
+      <input id="oddUnder" type="number" step="0.01" placeholder="ej. 1.95" />
+    </div>
+  </div>
+
+  <button class="btn-primary" id="analyzeBtn">Analizar tiros</button>
+  <div id="errorBox" class="error" style="display:none;"></div>
+
+  <div id="resultCard" class="card" style="display:none;">
+    <div class="metric">
+      <span>λ total esperado:</span>
+      <span id="lambdaText"></span>
+    </div>
+    <div class="metric">
+      <span>Diferencia vs línea:</span>
+      <span id="diffText"></span>
+    </div>
+    <div class="metric">
+      <span>Prob. modelo OVER:</span>
+      <span id="probOverText"></span>
+    </div>
+    <div class="metric">
+      <span>Prob. modelo UNDER:</span>
+      <span id="probUnderText"></span>
+    </div>
+    <div class="metric">
+      <span>Prob. implícita OVER:</span>
+      <span id="impOverText"></span>
+    </div>
+    <div class="metric">
+      <span>Prob. implícita UNDER:</span>
+      <span id="impUnderText"></span>
+    </div>
+    <div class="metric">
+      <span>Edge OVER:</span>
+      <span id="edgeOverText"></span>
+    </div>
+    <div class="metric">
+      <span>Edge UNDER:</span>
+      <span id="edgeUnderText"></span>
+    </div>
+
+    <div class="pick-title" id="pickTitle"></div>
+    <div class="stake-text" id="stakeText"></div>
+    <div class="argument" id="argumentText"></div>
+
+    <div class="risk-wrap">
+      <div class="risk-row">
+        <span>Nivel de riesgo (estimado)</span>
+        <span id="riskLabel"></span>
+      </div>
+      <div class="risk-bar">
+        <div id="riskFill" class="risk-fill risk-high"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const errorBox=document.getElementById('errorBox');
+const resultCard=document.getElementById('resultCard');
+const fetchBtn=document.getElementById('fetchBtn');
+const matchIdInput=document.getElementById('matchIdInput');
+const apiBaseDisplay=document.getElementById('apiBaseDisplay');
+
+function computeDefaultApiBase(){
+  try{
+    const origin=window.location.origin;
+    if(origin && origin!=='null' && !origin.startsWith('file')){
+      return origin;
+    }
+  }catch(_err){}
+  return 'http://localhost:8000';
+}
+
+const APP_CONFIG=window.APP_CONFIG||{};
+const API_BASE_URL=(APP_CONFIG.apiBaseUrl||computeDefaultApiBase()).replace(/\/$/,'');
+if(apiBaseDisplay){apiBaseDisplay.textContent=API_BASE_URL;}
+
+function showError(message){
+  if(!errorBox) return;
+  if(message){
+    errorBox.style.display='block';
+    errorBox.textContent=message;
+  }else{
+    errorBox.style.display='none';
+    errorBox.textContent='';
+  }
+}
+
+function setNumericValue(id,value){
+  const el=document.getElementById(id);
+  if(!el) return;
+  if(value===null || value===undefined || Number.isNaN(value)){
+    el.value='';
+  }else{
+    el.value=Number(value).toFixed(2);
+  }
+}
+
+function setFetchLoading(isLoading){
+  if(!fetchBtn) return;
+  fetchBtn.disabled=!!isLoading;
+  fetchBtn.textContent=isLoading?'Cargando...':'Cargar del backend';
+}
+
+async function loadFromBackend(){
+  const matchId=(matchIdInput?.value||'').trim();
+  if(!matchId){
+    showError('Ingresa un match_id para cargar datos.');
+    return;
+  }
+  showError('');
+  setFetchLoading(true);
+  try{
+    const response=await fetch(`${API_BASE_URL}/shots?match_id=${encodeURIComponent(matchId)}`);
+    const payload=await response.json();
+    if(!response.ok){
+      const detail=payload && payload.detail?payload.detail:`Error ${response.status}`;
+      throw new Error(detail);
+    }
+    document.getElementById('teamA').value=payload.homeName||'';
+    document.getElementById('teamB').value=payload.awayName||'';
+    setNumericValue('shotsForA',payload.homeShotsForAvg);
+    setNumericValue('shotsAgA',payload.homeShotsAgainstAvg);
+    setNumericValue('shotsForB',payload.awayShotsForAvg);
+    setNumericValue('shotsAgB',payload.awayShotsAgainstAvg);
+    setNumericValue('lineTotal',payload.line);
+    setNumericValue('oddOver',payload.oddOver);
+    setNumericValue('oddUnder',payload.oddUnder);
+    if(resultCard){resultCard.style.display='none';}
+  }catch(err){
+    showError(err.message||'Error cargando datos del backend.');
+  }finally{
+    setFetchLoading(false);
+  }
+}
+
+if(fetchBtn){
+  fetchBtn.addEventListener('click',loadFromBackend);
+}
+
+if(matchIdInput){
+  matchIdInput.addEventListener('keyup',(ev)=>{
+    if(ev.key==='Enter'){loadFromBackend();}
+  });
+}
+
+function parseN(id){
+  const v=parseFloat(document.getElementById(id).value);
+  return isNaN(v)?0:v;
+}
+function formatPct(x){return (x*100).toFixed(1)+'%';}
+
+function stakeFromDiff(absDiff){
+  // a partir de +2 tiros → stake 7
+  if(absDiff<2) return 0;        // menos de +2 → NO BET
+  if(absDiff<3) return 7;        // +2 a +2.9 → stake 7
+  if(absDiff<4) return 8;        // +3 a +3.9 → stake 8
+  if(absDiff<5) return 9;        // +4 a +4.9 → stake 9
+  return 10;                     // +5 o más → stake 10
+}
+
+function riskFromStake(stake){
+  const fill=document.getElementById('riskFill');
+  const label=document.getElementById('riskLabel');
+  fill.className='risk-fill';
+  if(stake===0){
+    fill.classList.add('risk-high');
+    label.textContent='Alto · NO BET profesional';
+  }else if(stake===7){
+    fill.classList.add('risk-high');
+    label.textContent='Alto / Medio – spot jugable pero exigente';
+  }else if(stake===8){
+    fill.classList.add('risk-med');
+    label.textContent='Medio – ventaja correcta';
+  }else if(stake===9){
+    fill.classList.add('risk-low');
+    label.textContent='Medio/Bajo – edge fuerte';
+  }else if(stake===10){
+    fill.classList.add('risk-low');
+    label.textContent='Controlado – edge muy sólido';
+  }
+}
+
+document.getElementById('analyzeBtn').addEventListener('click',()=>{
+  const teamA=(document.getElementById('teamA').value||'Equipo A').trim();
+  const teamB=(document.getElementById('teamB').value||'Equipo B').trim();
+  const sFA=parseN('shotsForA');
+  const sAA=parseN('shotsAgA');
+  const sFB=parseN('shotsForB');
+  const sAB=parseN('shotsAgB');
+  const line=parseN('lineTotal');
+  const oOver=parseN('oddOver');
+  const oUnder=parseN('oddUnder');
+
+  showError('');
+
+  if(!line||!oOver||!oUnder){
+    showError('Completa al menos línea y cuotas Over/Under.');
+    if(resultCard){resultCard.style.display='none';}
+    return;
+  }
+
+  // λ ofensivo estimado (total)
+  const lambdaA=(sFA+sAB)/2;
+  const lambdaB=(sFB+sAA)/2;
+  const lambda=lambdaA+lambdaB;
+  const diff=lambda-line;
+
+  // Prob implícitas
+  let invO=1/oOver, invU=1/oUnder;
+  const sum=invO+invU;
+  const pImpO=invO/sum;
+  const pImpU=invU/sum;
+
+  // Prob modelo (suave basada en diff)
+  const k=0.18;
+  const pModelO=1/(1+Math.exp(-k*diff));
+  const pModelU=1-pModelO;
+
+  const edgeO=pModelO-pImpO;
+  const edgeU=pModelU-pImpU;
+
+  // pintar métricas
+  document.getElementById('lambdaText').textContent=lambda.toFixed(2)+' tiros';
+  document.getElementById('diffText').textContent=(diff>=0?'+':'')+diff.toFixed(2)+' tiros';
+  document.getElementById('probOverText').textContent=formatPct(pModelO);
+  document.getElementById('probUnderText').textContent=formatPct(pModelU);
+  document.getElementById('impOverText').textContent=formatPct(pImpO);
+  document.getElementById('impUnderText').textContent=formatPct(pImpU);
+
+  const eo=document.getElementById('edgeOverText');
+  const eu=document.getElementById('edgeUnderText');
+  eo.textContent=(edgeO>=0?'+':'')+(edgeO*100).toFixed(1)+'%';
+  eu.textContent=(edgeU>=0?'+':'')+(edgeU*100).toFixed(1)+'%';
+  eo.className=edgeO>0?'pos':'neg';
+  eu.className=edgeU>0?'pos':'neg';
+
+  if(resultCard){resultCard.style.display='block';}
+
+  // decidir lado y stake
+  let side=null;
+  let edgeSide=0;
+
+  if(edgeO>0 && edgeO>=edgeU){
+    side='OVER'; edgeSide=edgeO;
+  }else if(edgeU>0 && edgeU>edgeO){
+    side='UNDER'; edgeSide=edgeU;
+  }
+
+  const absDiff=Math.abs(diff);
+  let stake=0;
+
+  if(side){
+    stake=stakeFromDiff(absDiff);
+    // si edge en prob es bajo, bajamos un nivel
+    const edgePct=edgeSide*100;
+    if(edgePct<8) stake=0;        // sin mínimo 8% no hay stake alto
+    else if(edgePct<10 && stake>7) stake=7;
+    else if(edgePct<12 && stake>8) stake=8;
+    else if(edgePct<15 && stake>9) stake=9;
+  }
+
+  const pickTitle=document.getElementById('pickTitle');
+  const stakeText=document.getElementById('stakeText');
+  const argument=document.getElementById('argumentText');
+
+  if(!side || stake===0){
+    pickTitle.textContent='Sin pick fuerte – NO BET profesional';
+    stakeText.textContent='Stake recomendado: 0/10 (spot ajustado o edge débil)';
+    argument.textContent=
+      'El modelo proyecta '+lambda.toFixed(2)+' tiros frente a una línea de '+line.toFixed(1)+
+      ', pero la diferencia o el edge estadístico no alcanzan los requisitos mínimos de la versión DIAMANTE. '+
+      'En este escenario, lo profesional es NO forzar apuesta y conservar banca para partidos con ventaja clara.';
+    riskFromStake(0);
+    return;
+  }
+
+  pickTitle.textContent='PICK PREMIUM – '+side+' '+line.toFixed(1)+' tiros ('+teamA+' vs '+teamB+')';
+  stakeText.textContent='Stake recomendado DIAMANTE: '+stake+'/10';
+
+  if(side==='OVER'){
+    argument.textContent=
+      'El modelo combina los tiros generados y concedidos por ambos equipos y proyecta un total de '+
+      lambda.toFixed(2)+' tiros frente a la línea de '+line.toFixed(1)+'. La diferencia de '+
+      (diff>=0?'+':'')+diff.toFixed(2)+' tiros, junto con un edge aproximado de '+
+      (edgeSide*100).toFixed(1)+
+      '% sobre la cuota Over, respalda un escenario de volumen ofensivo superior a lo que descuenta la casa. '+
+      'El stake '+stake+'/10 se libera solo cuando estos parámetros se alinean, manteniendo la disciplina de banca.';
+  }else{
+    argument.textContent=
+      'Según los tiros generados y permitidos, el modelo espera alrededor de '+lambda.toFixed(2)+
+      ' intentos frente a una línea de '+line.toFixed(1)+'. Esta diferencia de '+
+      (diff>=0?'+':'')+diff.toFixed(2)+' tiros, junto al edge de '+
+      (edgeSide*100).toFixed(1)+
+      '% hacia el Under, indica que la casa está pidiendo más tiros de los que los datos justifican. '+
+      'Por eso el UNDER '+line.toFixed(1)+' con stake '+stake+
+      '/10 se considera una entrada táctica dentro del plan DIAMANTE.';
+  }
+
+  riskFromStake(stake);
+});
+</script>
+</body>
+</html>
